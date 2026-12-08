@@ -1,0 +1,185 @@
+"""Initial latency benchmark: target greedy vs. speculative decoding (K=1, K=4).
+
+Uses the same prompts, models, device, dtype and generation settings as the
+validated runs. Models are loaded before timing; each configuration gets a
+warm-up pass over all prompts, then 3 measured repetitions per prompt. Every
+output is checked against results/baseline_greedy.json; any mismatch stops
+the benchmark, because its timings would not be valid.
+
+Usage (from the speculative-decoding-lab folder):
+    python benchmarks/benchmark_v1.py
+"""
+
+import json
+import platform
+import statistics
+import sys
+import time
+from pathlib import Path
+
+import torch
+import transformers
+from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from baseline_greedy import GENERATION_CONFIG, PROMPTS, pick_device  # noqa: E402
+from speculative_greedy import (  # noqa: E402
+    DRAFT_ID,
+    MAX_NEW_TOKENS,
+    TARGET_ID,
+    eos_id_set,
+    speculative_generate,
+)
+
+BASELINE_PATH = ROOT / "results" / "baseline_greedy.json"
+OUTPUT_PATH = ROOT / "results" / "benchmark_v1.json"
+
+REPETITIONS = 3
+CONFIGS = [
+    {"name": "target_greedy", "k": None},
+    {"name": "speculative_k1", "k": 1},
+    {"name": "speculative_k4", "k": 4},
+]
+
+
+def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
+    """Return a function prompt -> generated token IDs for one configuration."""
+    if config["k"] is None:
+        # Same call as src/baseline_greedy.py.
+        def run(prompt):
+            inputs = tokenizer(prompt, return_tensors="pt").to(device)
+            with torch.no_grad():
+                output_ids = target_model.generate(
+                    **inputs, **GENERATION_CONFIG, pad_token_id=tokenizer.eos_token_id
+                )
+            return output_ids[0, inputs["input_ids"].shape[1]:].tolist()
+    else:
+        def run(prompt):
+            input_ids = tokenizer(prompt)["input_ids"]
+            generated, _ = speculative_generate(
+                draft_model, target_model, input_ids, config["k"], MAX_NEW_TOKENS, eos_ids, device
+            )
+            return generated
+    return run
+
+
+def timed(run, prompt):
+    """Run one generation and return (generated IDs, elapsed seconds)."""
+    torch.mps.synchronize()
+    start = time.perf_counter()
+    generated = run(prompt)
+    torch.mps.synchronize()
+    return generated, time.perf_counter() - start
+
+
+def check_output(config_name, prompt, generated, expected):
+    if generated != expected:
+        raise SystemExit(
+            f"MISMATCH for {config_name}, prompt {prompt!r}: output differs from "
+            f"{BASELINE_PATH.name}. Timings are not valid; stopping to investigate."
+        )
+
+
+def summarize(rows):
+    latencies = [r["elapsed_s"] for r in rows]
+    speeds = [r["tokens_per_s"] for r in rows]
+    return {
+        "n": len(rows),
+        "median_latency_s": statistics.median(latencies),
+        "median_tokens_per_s": statistics.median(speeds),
+        "min_latency_s": min(latencies),
+        "max_latency_s": max(latencies),
+    }
+
+
+def main():
+    device, dtype = pick_device()
+    baseline = json.loads(BASELINE_PATH.read_text())
+    expected = {r["prompt"]: r["generated_token_ids"] for r in baseline["results"]}
+
+    print(f"Loading {DRAFT_ID} and {TARGET_ID} on {device} ({dtype})...")
+    tokenizer = AutoTokenizer.from_pretrained(TARGET_ID)
+    draft_model = AutoModelForCausalLM.from_pretrained(DRAFT_ID, dtype=dtype).to(device).eval()
+    target_model = AutoModelForCausalLM.from_pretrained(TARGET_ID, dtype=dtype).to(device).eval()
+    eos_ids = eos_id_set(GenerationConfig.from_pretrained(TARGET_ID).eos_token_id)
+
+    measurements = []
+    for config in CONFIGS:
+        run = make_runner(config, tokenizer, draft_model, target_model, eos_ids, device)
+
+        print(f"\n[{config['name']}] warm-up...")
+        for prompt in PROMPTS:
+            generated, _ = timed(run, prompt)
+            check_output(config["name"], prompt, generated, expected[prompt])
+
+        for repetition in range(1, REPETITIONS + 1):
+            for prompt_index, prompt in enumerate(PROMPTS):
+                generated, elapsed = timed(run, prompt)
+                check_output(config["name"], prompt, generated, expected[prompt])
+                measurements.append({
+                    "config": config["name"],
+                    "k": config["k"],
+                    "prompt_id": prompt_index,
+                    "prompt": prompt,
+                    "repetition": repetition,
+                    "output_tokens": len(generated),
+                    "elapsed_s": elapsed,
+                    "tokens_per_s": len(generated) / elapsed,
+                    "matches_baseline": True,
+                })
+                print(f"  rep {repetition} prompt {prompt_index}: {elapsed:.3f} s, "
+                      f"{len(generated) / elapsed:.1f} tok/s")
+
+    # Summaries: per configuration and prompt, and per configuration overall.
+    summary = {}
+    for config in CONFIGS:
+        rows = [m for m in measurements if m["config"] == config["name"]]
+        summary[config["name"]] = {
+            "overall": summarize(rows),
+            "per_prompt": {
+                str(i): summarize([m for m in rows if m["prompt_id"] == i])
+                for i in range(len(PROMPTS))
+            },
+        }
+
+    report = {
+        "draft_model_id": DRAFT_ID,
+        "target_model_id": TARGET_ID,
+        "device": device,
+        "dtype": str(dtype).replace("torch.", ""),
+        "generation_config": GENERATION_CONFIG,
+        "configs": CONFIGS,
+        "prompts": PROMPTS,
+        "repetitions": REPETITIONS,
+        "warmup": "one untimed pass over all prompts per configuration",
+        "timer": "time.perf_counter, torch.mps.synchronize before start and after end",
+        "versions": {
+            "python": platform.python_version(),
+            "torch": torch.__version__,
+            "transformers": transformers.__version__,
+        },
+        "machine": {
+            "platform": platform.platform(),
+            "processor": platform.processor(),
+        },
+        "all_outputs_match_baseline": True,
+        "measurements": measurements,
+        "summary": summary,
+    }
+    OUTPUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+
+    print("\nMedian latency (s) / median tokens per second")
+    for name, s in summary.items():
+        per_prompt = "  ".join(
+            f"p{i}: {p['median_latency_s']:.3f}s {p['median_tokens_per_s']:.1f}tok/s"
+            for i, p in s["per_prompt"].items()
+        )
+        o = s["overall"]
+        print(f"{name:16s} overall: {o['median_latency_s']:.3f}s {o['median_tokens_per_s']:.1f}tok/s | {per_prompt}")
+    print(f"\nSaved results to {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

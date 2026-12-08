@@ -1,0 +1,382 @@
+{
+  "draft_model_id": "Qwen/Qwen3-0.6B-Base",
+  "target_model_id": "Qwen/Qwen3-1.7B-Base",
+  "device": "mps",
+  "dtype": "float16",
+  "k": 4,
+  "generation_config": {
+    "do_sample": false,
+    "max_new_tokens": 32,
+    "eos_token_ids": [
+      151643
+    ],
+    "target_kv_cache_across_rounds": false
+  },
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "results": [
+    {
+      "prompt": "The capital of France is",
+      "input_token_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "generated_token_ids": [
+        12095,
+        13,
+        12095,
+        374,
+        279,
+        6722,
+        315,
+        9625,
+        13,
+        12095,
+        374,
+        279,
+        6722,
+        315,
+        9625,
+        13,
+        12095,
+        374,
+        279,
+        6722,
+        315,
+        9625,
+        13,
+        12095,
+        374,
+        279,
+        6722,
+        315,
+        9625,
+        13,
+        12095,
+        374
+      ],
+      "generated_text": " Paris. Paris is the capital of France. Paris is the capital of France. Paris is the capital of France. Paris is the capital of France. Paris is",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 2,
+          "appended": 3,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 1,
+          "appended": 2,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 2,
+          "drafted": 2,
+          "accepted": 2,
+          "appended": 2,
+          "mismatch": false,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    },
+    {
+      "prompt": "def fibonacci(n):",
+      "input_token_ids": [
+        750,
+        75698,
+        1445,
+        1648
+      ],
+      "generated_token_ids": [
+        198,
+        262,
+        421,
+        308,
+        621,
+        220,
+        15,
+        510,
+        286,
+        470,
+        220,
+        15,
+        198,
+        262,
+        4409,
+        308,
+        621,
+        220,
+        16,
+        510,
+        286,
+        470,
+        220,
+        16,
+        198,
+        262,
+        770,
+        510,
+        286,
+        470,
+        75698,
+        1445
+      ],
+      "generated_text": "\n    if n == 0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 2,
+          "drafted": 2,
+          "accepted": 2,
+          "appended": 2,
+          "mismatch": false,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    },
+    {
+      "prompt": "Once upon a time, in a small village,",
+      "input_token_ids": [
+        12522,
+        5193,
+        264,
+        882,
+        11,
+        304,
+        264,
+        2613,
+        14126,
+        11
+      ],
+      "generated_token_ids": [
+        1052,
+        12163,
+        264,
+        3908,
+        3743,
+        6941,
+        47290,
+        13,
+        2932,
+        572,
+        3881,
+        369,
+        1059,
+        44872,
+        323,
+        1059,
+        2948,
+        369,
+        9898,
+        13,
+        3776,
+        1899,
+        11,
+        264,
+        1874,
+        315,
+        61390,
+        19423,
+        3697,
+        311,
+        279,
+        14126
+      ],
+      "generated_text": " there lived a young girl named Lily. She was known for her kindness and her love for animals. One day, a group of stray cats came to the village",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 3,
+          "appended": 4,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 3,
+          "appended": 4,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 2,
+          "appended": 3,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 1,
+          "appended": 2,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 3,
+          "drafted": 3,
+          "accepted": 3,
+          "appended": 3,
+          "mismatch": false,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    }
+  ]
+}
