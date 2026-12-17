@@ -1,42 +1,76 @@
-# speculative-decoding-lab
+# Speculative Decoding Lab
 
-Portfolio project on speculative decoding.
+Speculative decoding written from scratch in PyTorch, tested against normal
+generation and benchmarked against Hugging Face.
 
-## Milestone 1: greedy baseline
+## The idea
 
-Ordinary greedy generation with the target model `Qwen/Qwen3-1.7B-Base`.
-These outputs are the reference: our speculative decoding must later produce
-exactly the same generated token IDs.
+A language model normally runs once for every token it writes. With speculative
+decoding, a small **draft** model guesses the next few tokens, and the big
+**target** model checks them all in one run:
 
-- Script: `src/baseline_greedy.py`
-- Output: `results/baseline_greedy.json`
-- Device: Apple MPS, float16
-- Generation: `do_sample=False`, `use_cache=True`, `max_new_tokens=32`
-- Prompts (fixed):
-  1. `The capital of France is`
-  2. `def fibonacci(n):`
-  3. `Once upon a time, in a small village,`
+1. The draft model proposes up to K tokens.
+2. The target model checks them in a single forward pass.
+3. Correct guesses are kept. The first wrong one is replaced by the target's own
+   token, and the rest are dropped.
 
-The JSON stores the model ID, device, dtype, generation config, library
-versions, and for each prompt: the prompt, input token IDs, generated token
-IDs only, and the decoded continuation.
+With greedy decoding, the output should be exactly what the target would have
+written alone. Only the speed changes.
+
+## Results
+
+Every benchmarked output matched normal generation, token for token. In these
+tests, speculative decoding was slower overall, but with the 4B target it took 10%
+less time on the code prompt.
+
+![Time per prompt with the 4B target](results/figures/time_per_prompt_4b.png)
+
+It helps when the text is easy to predict and the draft model is much cheaper than
+the target. The full results, explanations and limits are in the
+[benchmark analysis](docs/benchmark_analysis.md).
+
+## What is in the repo
+
+| Path | Content |
+|---|---|
+| `src/baseline_greedy.py` | Normal greedy generation, the reference for every test |
+| `src/speculative_greedy.py` | My speculative decoding loop, with a KV cache for both models |
+| `src/check_tokenizer_compat.py` | Checks that the 0.6B and 1.7B models use the same tokens |
+| `tests/` | Tests with small fake models, no download needed |
+| `benchmarks/` | Benchmark and plots |
+| `docs/` | [Algorithm specification](docs/classic_speculative_decoding_v1.md) and [benchmark analysis](docs/benchmark_analysis.md) |
+| `results/` | Saved outputs, timings and figures |
+
+The speculative decoding loop is my own implementation. The models, the KV cache
+class and normal generation come from Hugging Face Transformers. Its assisted
+generation is used only as a reference in the benchmark.
 
 ## Setup
 
-Python 3.11. The virtual environment lives one folder up (`../.venv`).
+You need Python 3.11 or later, and an Apple Silicon Mac or an NVIDIA GPU.
 
 ```bash
-source ../.venv/bin/activate
-pip install torch "transformers>=4.51"
+python -m venv .venv
+source .venv/bin/activate
+pip install torch "transformers==5.20.2" matplotlib
 ```
 
 ## Run
 
-From this folder:
-
 ```bash
-python src/baseline_greedy.py
+python -m unittest discover tests         # tests
+python src/baseline_greedy.py             # normal generation
+python src/speculative_greedy.py --k 4    # speculative decoding
+python benchmarks/benchmark_v1.py         # benchmark
+python benchmarks/plot_results.py         # plots
 ```
 
-The first run downloads the model (about 4 GB) to the Hugging Face cache.
-Needs about 4 GB of free memory; close large apps on an 8 GB Mac.
+The first run downloads the models. Both models together are heavy for an 8 GB Mac,
+so close other apps. The baseline and the benchmark also accept a bigger target, for
+example `--target Qwen/Qwen3-4B-Base`, which I ran on a free Colab T4 GPU.
+
+## Next steps
+
+- Measure peak memory and time between tokens
+- Add sampling, not only greedy decoding
+- Study Medusa, then compare other ways of drafting
