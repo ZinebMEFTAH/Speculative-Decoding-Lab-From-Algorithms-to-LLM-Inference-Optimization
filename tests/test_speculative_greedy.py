@@ -375,6 +375,50 @@ class TestTargetCache(unittest.TestCase):
                             self.assertEqual(len(fed), stats[round_index]["drafted"] + 1)
 
 
+class TestDraftCache(unittest.TestCase):
+    """The draft cache must follow the committed sequence, without rejected tokens."""
+
+    PROMPT = [3, 1, 4]
+
+    def check_rounds(self, draft, k):
+        generated, stats = speculative_generate(draft, FakeSumModel(), self.PROMPT, k, N, set())
+        final = self.PROMPT + generated
+        calls = iter(draft.calls)
+        committed = len(self.PROMPT)
+
+        for i, s in enumerate(stats):
+            # First draft step: cache + new tokens = exactly what we committed so far.
+            cached, fed = next(calls)
+            self.assertEqual(cached + fed, final[:committed])
+            if i > 0:
+                # One token after a rejection. Two after a full acceptance: the last
+                # draft token was never fed to the draft model, plus the bonus.
+                self.assertEqual(len(fed), 1 if stats[i - 1]["mismatch"] else 2)
+
+            # The next steps only feed the token just drafted.
+            for _ in range(s["drafted"] - 1):
+                _, fed = next(calls)
+                self.assertEqual(len(fed), 1)
+            committed += s["appended"]
+        return stats
+
+    def test_all_accepted(self):
+        for k in (1, 4):
+            with self.subTest(k=k):
+                stats = self.check_rounds(FakeSumModel(), k)
+                self.assertFalse(any(s["mismatch"] for s in stats))
+
+    def test_with_rejections(self):
+        for k in (1, 4):
+            for make_draft in (
+                lambda: FakeSumModel(shift=2),
+                lambda: FakeSumModel(overrides={5: 0, 7: 1, 11: 0}),
+            ):
+                with self.subTest(k=k):
+                    stats = self.check_rounds(make_draft(), k)
+                    self.assertTrue(any(s["mismatch"] for s in stats))
+
+
 class TestEosConfig(unittest.TestCase):
     """A missing or invalid EOS configuration must raise a clear error."""
 

@@ -10,7 +10,7 @@
     "eos_token_ids": [
       151643
     ],
-    "target_kv_cache_across_rounds": false
+    "target_kv_cache_across_rounds": true
   },
   "versions": {
     "torch": "2.14.1",

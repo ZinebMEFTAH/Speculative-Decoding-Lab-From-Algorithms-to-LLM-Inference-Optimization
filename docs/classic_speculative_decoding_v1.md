@@ -1,6 +1,6 @@
 # Classic Speculative Decoding — Version 1 Specification
 
-Status: specification only. No implementation yet.
+Status: implemented in `src/speculative_greedy.py`, with a KV cache for both models.
 
 ## 0. Scope and goal
 
@@ -391,7 +391,7 @@ Rules:
    top-k/top-p, or probabilistic acceptance.
 2. **Single sequence.** Batch size 1. No batching or padding logic.
 3. **Correctness and clarity first.** Readable code over speed.
-4. **KV cache.** Target-cache reuse is an **implementation optimization**
+4. **KV cache.** Cache reuse is an **implementation optimization**
    only: it must not change any output. All algorithm and correctness
    requirements in this document still apply, and the target's verification
    is still logically one forward pass over `x + [d_1 … d_k]` (§1.2 Step C,
@@ -413,8 +413,13 @@ Rules:
      - Implemented with the installed Transformers `DynamicCache`
        (`get_seq_length()`, and `crop()` with a negative argument = number of
        tokens to remove).
-   - **Draft: no cache.** The draft model still recomputes its full context
-     for every draft token. Draft caching is a later optimization.
+   - **Draft: KV cache reused across rounds.**
+     - The first draft step of a round is fed only the committed tokens not
+       cached yet: one after a rejection, two after a full acceptance (the
+       last draft token was never fed to the draft model, plus the bonus).
+     - The next steps are fed only the token just drafted.
+     - After acceptance, the cache is cropped the same way as the target's, so
+       rejected draft tokens are removed.
    - History: the first V1 implementation used no cache at all (the target
      ran a fresh full forward pass each round). Its results are archived in
      `results/archive/uncached_v1/`.
@@ -462,11 +467,11 @@ The V1 implementation is considered correct when **all** of these hold:
    baseline.
 5. The tokenizer/vocabulary compatibility checks in §5.5 pass.
 6. The code follows the constraints in §5:
-   - correct target KV-cache reuse and cropping (§5.4): after every round
-     the cache holds exactly the committed sequence except its final token;
-   - rejected draft tokens never remain in the committed cache;
+   - correct KV-cache reuse and cropping (§5.4): after every round the
+     target cache holds exactly the committed sequence except its final token;
+   - rejected draft tokens never remain in either cache;
    - all other agreed algorithm constraints remain in force (greedy only,
-     single sequence, no draft cache yet, nothing out of scope).
+     single sequence, nothing out of scope).
 7. Per-iteration statistics (§1.4) are recorded for every run.
 
 If criterion 3 fails, apply the diagnostic procedure in §4.6 before drawing a

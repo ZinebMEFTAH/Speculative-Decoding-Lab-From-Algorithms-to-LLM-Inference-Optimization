@@ -5,10 +5,8 @@ to K tokens, the target checks them all in one forward pass, and we keep only
 tokens equal to the target's argmax, so the output must match ordinary greedy
 decoding with the target.
 
-The target reuses its KV cache across rounds: the cache always holds the
-committed sequence except its final token, and is cropped after each round so
-rejected draft tokens never stay in it. The draft model still recomputes its
-full context every step (no draft cache yet).
+Both models reuse their KV cache across rounds. After each round the caches are
+cropped so rejected draft tokens never stay in them.
 
 Usage (from the speculative-decoding-lab folder):
     python src/speculative_greedy.py --k 4
@@ -104,23 +102,30 @@ def aligned_predictions(logits, n, k):
     return logits[n - 1 : n + k].argmax(dim=-1).tolist()
 
 
-def model_logits(model, token_ids, device):
-    """Full forward pass without cache. Returns logits of shape [len(token_ids), vocab]."""
-    input_ids = torch.tensor([token_ids], device=device)
+def cache_length(cache):
+    return cache.get_seq_length() if cache is not None else 0
+
+
+def forward(model, cache, new_tokens, device):
+    """Run the model on the tokens not cached yet. Returns (their logits, cache)."""
+    input_ids = torch.tensor([new_tokens], device=device)
     with torch.no_grad():
-        return model(input_ids=input_ids, use_cache=False).logits[0]
+        out = model(input_ids=input_ids, past_key_values=cache, use_cache=True)
+    return out.logits[0], out.past_key_values
 
 
-def draft_tokens(draft_model, sequence, planned_k, eos_ids, device):
-    """Draft model proposes up to planned_k greedy tokens, stopping after EOS."""
+def draft_tokens(draft_model, cache, sequence, planned_k, eos_ids, device):
+    """Draft up to planned_k greedy tokens, stopping after EOS. Returns (proposals, cache)."""
     proposals = []
+    new_tokens = sequence[cache_length(cache):]
     for _ in range(planned_k):
-        logits = model_logits(draft_model, sequence + proposals, device)
+        logits, cache = forward(draft_model, cache, new_tokens, device)
         token = int(logits[-1].argmax())
         proposals.append(token)
         if token in eos_ids:
             break
-    return proposals
+        new_tokens = [token]
+    return proposals, cache
 
 
 def crop_cache(cache, keep):
@@ -144,16 +149,12 @@ def verify_and_commit(target_model, cache, sequence, draft, num_generated, max_n
     back to new_sequence[:-1], which drops every rejected draft token (and any
     token after the committed prefix). Returns (AcceptResult, cache).
     """
-    cached = cache.get_seq_length() if cache is not None else 0
-    new_tokens = sequence[cached:] + draft
-    input_ids = torch.tensor([new_tokens], device=device)
-    with torch.no_grad():
-        out = target_model(input_ids=input_ids, past_key_values=cache, use_cache=True)
-    cache = out.past_key_values
+    cached = cache_length(cache)
+    logits, cache = forward(target_model, cache, sequence[cached:] + draft, device)
 
     # The logits cover positions cached ... len(sequence) + len(draft) - 1, so
     # shifting by `cached` keeps the same alignment rule as the full sequence.
-    target_preds = aligned_predictions(out.logits[0], len(sequence) - cached, len(draft))
+    target_preds = aligned_predictions(logits, len(sequence) - cached, len(draft))
     result = accept_draft_tokens(draft, target_preds, num_generated, max_new_tokens, eos_ids)
 
     # Cache now holds sequence + draft. Keep only the committed prefix minus
@@ -171,19 +172,27 @@ def speculative_generate(draft_model, target_model, prompt_ids, k, max_new_token
     sequence = list(prompt_ids)
     generated = []
     stats = []
-    cache = None  # target KV cache; created by the target on the first round
+    # Each model creates its own cache on the first round.
+    draft_cache = None
+    target_cache = None
     stopped = False
     while not stopped:
         planned_k = min(k, max_new_tokens - len(generated))
-        draft = draft_tokens(draft_model, sequence, planned_k, eos_ids, device)
+        draft, draft_cache = draft_tokens(
+            draft_model, draft_cache, sequence, planned_k, eos_ids, device
+        )
 
         # One target forward pass over the uncached context plus all draft tokens.
-        result, cache = verify_and_commit(
-            target_model, cache, sequence, draft, len(generated), max_new_tokens, eos_ids, device
+        result, target_cache = verify_and_commit(
+            target_model, target_cache, sequence, draft, len(generated), max_new_tokens,
+            eos_ids, device
         )
         sequence += result.appended
         generated += result.appended
         stopped = result.stopped
+
+        # Forget the rejected tokens on the draft side too.
+        crop_cache(draft_cache, len(sequence) - 1)
 
         stats.append({
             "planned_k": planned_k,
@@ -251,6 +260,7 @@ def main():
             "max_new_tokens": MAX_NEW_TOKENS,
             "eos_token_ids": sorted(eos_ids),
             "target_kv_cache_across_rounds": True,
+            "draft_kv_cache_across_rounds": True,
         },
         "versions": {
             "torch": torch.__version__,
