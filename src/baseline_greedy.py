@@ -6,8 +6,10 @@ must produce exactly the same generated token IDs.
 
 Usage (from the speculative-decoding-lab folder):
     python src/baseline_greedy.py
+    python src/baseline_greedy.py --target Qwen/Qwen3-4B-Base
 """
 
+import argparse
 import json
 from pathlib import Path
 
@@ -30,7 +32,7 @@ GENERATION_CONFIG = {
     "max_new_tokens": 32,
 }
 
-OUTPUT_PATH = Path(__file__).resolve().parent.parent / "results" / "baseline_greedy.json"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def pick_device():
@@ -42,12 +44,26 @@ def pick_device():
     raise SystemExit("No GPU found (CUDA or Apple MPS). Stopping.")
 
 
-def main():
-    device, dtype = pick_device()
-    print(f"Loading {MODEL_ID} on {device} ({dtype})...")
+def parse_target():
+    """Read --target. Returns (model ID, results folder).
 
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=dtype).to(device)
+    Other targets get their own folder, so they never replace the main results.
+    """
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", default=MODEL_ID, help="target model ID")
+    target_id = parser.parse_args().target
+    if target_id == MODEL_ID:
+        return target_id, RESULTS_DIR
+    return target_id, RESULTS_DIR / target_id.split("/")[-1]
+
+
+def main():
+    target_id, results_dir = parse_target()
+    device, dtype = pick_device()
+    print(f"Loading {target_id} on {device} ({dtype})...")
+
+    tokenizer = AutoTokenizer.from_pretrained(target_id)
+    model = AutoModelForCausalLM.from_pretrained(target_id, dtype=dtype).to(device)
     model.eval()
 
     results = []
@@ -75,7 +91,7 @@ def main():
         })
 
     report = {
-        "model_id": MODEL_ID,
+        "model_id": target_id,
         "device": device,
         "dtype": str(dtype).replace("torch.", ""),
         "generation_config": GENERATION_CONFIG,
@@ -86,9 +102,10 @@ def main():
         "results": results,
     }
 
-    OUTPUT_PATH.parent.mkdir(exist_ok=True)
-    OUTPUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    print(f"\nSaved results to {OUTPUT_PATH}")
+    output_path = results_dir / "baseline_greedy.json"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    print(f"\nSaved results to {output_path}")
 
 
 if __name__ == "__main__":

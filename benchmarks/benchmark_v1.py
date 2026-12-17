@@ -5,11 +5,14 @@ Uses the same prompts, models, device, dtype and generation settings as the
 validated runs. Models are loaded before timing; each configuration gets a
 warm-up pass over all prompts, then 6 measured repetitions per prompt. Runs are
 shuffled, because running one configuration after another favored the last one.
-Every output is checked against results/baseline_greedy.json; any mismatch stops
+Every output is checked against the saved baseline_greedy.json; any mismatch stops
 the benchmark, because its timings would not be valid.
 
 Usage (from the speculative-decoding-lab folder):
     python benchmarks/benchmark_v1.py
+    python benchmarks/benchmark_v1.py --target Qwen/Qwen3-4B-Base
+
+Run src/baseline_greedy.py with the same --target first.
 """
 
 import json
@@ -27,17 +30,13 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from baseline_greedy import GENERATION_CONFIG, PROMPTS, pick_device  # noqa: E402
+from baseline_greedy import GENERATION_CONFIG, PROMPTS, parse_target, pick_device  # noqa: E402
 from speculative_greedy import (  # noqa: E402
     DRAFT_ID,
     MAX_NEW_TOKENS,
-    TARGET_ID,
     eos_id_set,
     speculative_generate,
 )
-
-BASELINE_PATH = ROOT / "results" / "baseline_greedy.json"
-OUTPUT_PATH = ROOT / "results" / "benchmark_v1.json"
 
 REPETITIONS = 6
 SEED = 0  # same run order every time
@@ -93,7 +92,7 @@ def check_output(config_name, prompt, generated, expected):
     if generated != expected:
         raise SystemExit(
             f"MISMATCH for {config_name}, prompt {prompt!r}: output differs from "
-            f"{BASELINE_PATH.name}. Timings are not valid; stopping to investigate."
+            "baseline_greedy.json. Timings are not valid; stopping to investigate."
         )
 
 
@@ -110,15 +109,16 @@ def summarize(rows):
 
 
 def main():
+    target_id, results_dir = parse_target()
     device, dtype = pick_device()
-    baseline = json.loads(BASELINE_PATH.read_text())
+    baseline = json.loads((results_dir / "baseline_greedy.json").read_text())
     expected = {r["prompt"]: r["generated_token_ids"] for r in baseline["results"]}
 
-    print(f"Loading {DRAFT_ID} and {TARGET_ID} on {device} ({dtype})...")
-    tokenizer = AutoTokenizer.from_pretrained(TARGET_ID)
+    print(f"Loading {DRAFT_ID} and {target_id} on {device} ({dtype})...")
+    tokenizer = AutoTokenizer.from_pretrained(target_id)
     draft_model = AutoModelForCausalLM.from_pretrained(DRAFT_ID, dtype=dtype).to(device).eval()
-    target_model = AutoModelForCausalLM.from_pretrained(TARGET_ID, dtype=dtype).to(device).eval()
-    eos_ids = eos_id_set(GenerationConfig.from_pretrained(TARGET_ID).eos_token_id)
+    target_model = AutoModelForCausalLM.from_pretrained(target_id, dtype=dtype).to(device).eval()
+    eos_ids = eos_id_set(GenerationConfig.from_pretrained(target_id).eos_token_id)
 
     print("\nWarm-up...")
     runners = {}
@@ -167,7 +167,7 @@ def main():
 
     report = {
         "draft_model_id": DRAFT_ID,
-        "target_model_id": TARGET_ID,
+        "target_model_id": target_id,
         "device": device,
         "dtype": str(dtype).replace("torch.", ""),
         "generation_config": GENERATION_CONFIG,
@@ -191,7 +191,8 @@ def main():
         "measurements": measurements,
         "summary": summary,
     }
-    OUTPUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    output_path = results_dir / "benchmark_v1.json"
+    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False))
 
     print("\nMedian latency (s) / median tokens per second")
     for name, s in summary.items():
@@ -201,7 +202,7 @@ def main():
         )
         o = s["overall"]
         print(f"{name:16s} overall: {o['median_latency_s']:.3f}s {o['median_tokens_per_s']:.1f}tok/s | {per_prompt}")
-    print(f"\nSaved results to {OUTPUT_PATH}")
+    print(f"\nSaved results to {output_path}")
 
 
 if __name__ == "__main__":
