@@ -82,10 +82,10 @@ def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
 
 def timed(run, prompt):
     """Run one generation and return (generated IDs, elapsed seconds)."""
-    torch.mps.synchronize()
+    torch.accelerator.synchronize()  # wait for the GPU, works on CUDA and MPS
     start = time.perf_counter()
     generated = run(prompt)
-    torch.mps.synchronize()
+    torch.accelerator.synchronize()
     return generated, time.perf_counter() - start
 
 
@@ -176,7 +176,7 @@ def main():
         "repetitions": REPETITIONS,
         "warmup": "one untimed pass over all prompts per configuration",
         "run_order": f"shuffled in each repetition, seed {SEED}",
-        "timer": "time.perf_counter, torch.mps.synchronize before start and after end",
+        "timer": "time.perf_counter, torch.accelerator.synchronize before start and after end",
         "versions": {
             "python": platform.python_version(),
             "torch": torch.__version__,
@@ -185,6 +185,7 @@ def main():
         "machine": {
             "platform": platform.platform(),
             "processor": platform.processor(),
+            "gpu": torch.cuda.get_device_name() if device == "cuda" else "Apple GPU",
         },
         "all_outputs_match_baseline": True,
         "measurements": measurements,

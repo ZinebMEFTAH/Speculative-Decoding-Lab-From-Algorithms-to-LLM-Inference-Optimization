@@ -34,13 +34,12 @@ OUTPUT_PATH = Path(__file__).resolve().parent.parent / "results" / "baseline_gre
 
 
 def pick_device():
-    """Use Apple MPS with float16. Stop if MPS is missing (CPU float32 needs too much memory)."""
-    if not torch.backends.mps.is_available():
-        raise SystemExit(
-            "Apple MPS is not available. Running this model on CPU needs float32 "
-            "(about 8 GB of memory), which is not safe on this machine. Stopping."
-        )
-    return "mps", torch.float16
+    """Use an NVIDIA GPU (CUDA) or Apple MPS, with float16. CPU would be too slow and heavy."""
+    if torch.cuda.is_available():
+        return "cuda", torch.float16
+    if torch.backends.mps.is_available():
+        return "mps", torch.float16
+    raise SystemExit("No GPU found (CUDA or Apple MPS). Stopping.")
 
 
 def main():
