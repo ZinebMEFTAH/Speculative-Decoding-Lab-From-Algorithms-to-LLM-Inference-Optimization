@@ -164,10 +164,17 @@ def verify_and_commit(target_model, cache, sequence, draft, num_generated, max_n
 
 
 def speculative_generate(draft_model, target_model, prompt_ids, k, max_new_tokens,
-                         eos_ids, device="cpu"):
-    """Run speculative greedy decoding. Returns (generated token IDs, per-iteration stats)."""
+                         eos_ids, device="cpu", streamer=None):
+    """Run speculative greedy decoding. Returns (generated token IDs, per-iteration stats).
+
+    The optional streamer works like in Hugging Face generate: it receives the
+    prompt first, then the new tokens of each round.
+    """
     if k < 1 or max_new_tokens < 1 or not prompt_ids:
         raise ValueError("need k >= 1, max_new_tokens >= 1 and a non-empty prompt")
+
+    if streamer:
+        streamer.put(torch.tensor(prompt_ids))
 
     sequence = list(prompt_ids)
     generated = []
@@ -190,6 +197,8 @@ def speculative_generate(draft_model, target_model, prompt_ids, k, max_new_token
         sequence += result.appended
         generated += result.appended
         stopped = result.stopped
+        if streamer:
+            streamer.put(torch.tensor(result.appended))
 
         # Forget the rejected tokens on the draft side too.
         crop_cache(draft_cache, len(sequence) - 1)

@@ -419,6 +419,21 @@ class TestDraftCache(unittest.TestCase):
                     self.assertTrue(any(s["mismatch"] for s in stats))
 
 
+class TestStreamer(unittest.TestCase):
+    """The streamer gets the prompt, then the tokens of each round."""
+
+    def test_receives_prompt_then_each_round(self):
+        received = []
+        streamer = SimpleNamespace(put=lambda tokens: received.append(tokens.tolist()))
+        prompt = [0, 1]
+        generated, stats = speculative_generate(
+            FakeModel(overrides={4: 0}), FakeModel(), prompt, 4, N, set(), streamer=streamer
+        )
+        self.assertEqual(received[0], prompt)
+        self.assertEqual([len(r) for r in received[1:]], [s["appended"] for s in stats])
+        self.assertEqual(sum(received[1:], []), generated)
+
+
 class TestEosConfig(unittest.TestCase):
     """A missing or invalid EOS configuration must raise a clear error."""
 

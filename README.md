@@ -19,9 +19,9 @@ written alone. Only the speed changes.
 
 ## Results
 
-Every benchmarked output matched normal generation, token for token. In these
-tests, speculative decoding was slower overall, but with the 4B target it took 10%
-less time on the code prompt.
+Every benchmarked output matched normal generation, token for token. On my Mac,
+my K=4 version took 9% less time than normal generation. On a Colab T4 GPU it was
+slower overall, except on the code prompt with the 4B target (10% less time).
 
 ![Time per prompt with the 4B target](results/figures/time_per_prompt_4b.png)
 

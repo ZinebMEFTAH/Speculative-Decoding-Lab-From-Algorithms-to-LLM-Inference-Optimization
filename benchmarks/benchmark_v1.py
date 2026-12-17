@@ -51,10 +51,11 @@ CONFIGS = [
 def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
     """Return a function prompt -> generated token IDs for one configuration."""
     if config["name"].startswith("speculative"):
-        def run(prompt):
+        def run(prompt, streamer=None):
             input_ids = tokenizer(prompt)["input_ids"]
             generated, _ = speculative_generate(
-                draft_model, target_model, input_ids, config["k"], MAX_NEW_TOKENS, eos_ids, device
+                draft_model, target_model, input_ids, config["k"], MAX_NEW_TOKENS, eos_ids, device,
+                streamer=streamer,
             )
             return generated
     else:
@@ -68,12 +69,12 @@ def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
             assistant.generation_config.num_assistant_tokens_schedule = "constant"
             assistant.generation_config.assistant_confidence_threshold = 0
 
-        def run(prompt):
+        def run(prompt, streamer=None):
             inputs = tokenizer(prompt, return_tensors="pt").to(device)
             with torch.no_grad():
                 output_ids = target_model.generate(
                     **inputs, **GENERATION_CONFIG, assistant_model=assistant,
-                    pad_token_id=tokenizer.eos_token_id,
+                    pad_token_id=tokenizer.eos_token_id, streamer=streamer,
                 )
             return output_ids[0, inputs["input_ids"].shape[1]:].tolist()
     return run
@@ -116,8 +117,10 @@ def main():
 
     print(f"Loading {DRAFT_ID} and {target_id} on {device} ({dtype})...")
     tokenizer = AutoTokenizer.from_pretrained(target_id)
-    draft_model = AutoModelForCausalLM.from_pretrained(DRAFT_ID, dtype=dtype).to(device).eval()
+    # Load the target first: on the 8 GB Mac, loading the draft first made the
+    # speculative runs much slower and less steady.
     target_model = AutoModelForCausalLM.from_pretrained(target_id, dtype=dtype).to(device).eval()
+    draft_model = AutoModelForCausalLM.from_pretrained(DRAFT_ID, dtype=dtype).to(device).eval()
     eos_ids = eos_id_set(GenerationConfig.from_pretrained(target_id).eos_token_id)
 
     print("\nWarm-up...")

@@ -71,7 +71,7 @@ def plot_setups():
     ax.axhline(1, color="#666666", linewidth=1.5, linestyle=(0, (6, 4)))
     ax.set_xlim(-0.5, 2.95)
     ax.text(2.93, 1.02, "normal = 1", ha="right", va="bottom", fontsize=9, color="#666666")
-    finish(fig, ax, "Overall, speculative decoding was slower than normal generation",
+    finish(fig, ax, "With K=4, faster than normal generation on the Mac, slower on the T4",
            "Median time / normal (lower is better)", "time_vs_normal.png")
 
 
