@@ -1,0 +1,616 @@
+{
+  "draft_model_id": "Qwen/Qwen3-0.6B-Base",
+  "target_model_id": "Qwen/Qwen3-1.7B-Base",
+  "device": "mps",
+  "gpu": "Apple GPU",
+  "dtype": "float16",
+  "repetitions": 6,
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "summary": {
+    "target_greedy": {
+      "peak_memory_gb": 3.462579968,
+      "first_token_ms": 115.12399999810441,
+      "between_tokens_ms": 73.75069622585508,
+      "longest_wait_ms": 83.23818799908622
+    },
+    "speculative_k1": {
+      "peak_memory_gb": 4.66619264,
+      "first_token_ms": 208.74889599872404,
+      "between_tokens_ms": 78.11158818337087,
+      "longest_wait_ms": 151.10220800124807
+    },
+    "speculative_k4": {
+      "peak_memory_gb": 4.6675264,
+      "first_token_ms": 296.6802294995432,
+      "between_tokens_ms": 63.390997137910986,
+      "longest_wait_ms": 284.6208544997353
+    },
+    "hf_assisted_k4": {
+      "peak_memory_gb": 4.681990144,
+      "first_token_ms": 316.10129199907533,
+      "between_tokens_ms": 63.866183913856304,
+      "longest_wait_ms": 287.1086454997567
+    }
+  },
+  "measurements": [
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 1,
+      "first_token_ms": 103.07279100015876,
+      "between_tokens_ms": 74.36768683868239,
+      "longest_wait_ms": 84.4085829994583
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 1,
+      "first_token_ms": 437.37354099721415,
+      "between_tokens_ms": 63.341643689737204,
+      "longest_wait_ms": 282.7637090013013
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 1,
+      "first_token_ms": 351.18366700044135,
+      "between_tokens_ms": 77.55389435715188,
+      "longest_wait_ms": 288.17883300143876
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 1,
+      "first_token_ms": 217.5137089980126,
+      "between_tokens_ms": 84.82226110002861,
+      "longest_wait_ms": 160.15587500078254
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 1,
+      "first_token_ms": 300.46033300095587,
+      "between_tokens_ms": 60.92113888896873,
+      "longest_wait_ms": 348.6037500006205
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 1,
+      "first_token_ms": 132.01458300318336,
+      "between_tokens_ms": 74.55552554834398,
+      "longest_wait_ms": 87.10549999887007
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 1,
+      "first_token_ms": 300.0852090008266,
+      "between_tokens_ms": 78.09873609997643,
+      "longest_wait_ms": 157.15279100186308
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 1,
+      "first_token_ms": 273.8672920022509,
+      "between_tokens_ms": 57.52681788888165,
+      "longest_wait_ms": 277.2648339996522
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 1,
+      "first_token_ms": 144.24774999861256,
+      "between_tokens_ms": 71.0737583332957,
+      "longest_wait_ms": 148.03658299933886
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 1,
+      "first_token_ms": 105.79766699811444,
+      "between_tokens_ms": 72.79639516127645,
+      "longest_wait_ms": 75.86708400049247
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 1,
+      "first_token_ms": 342.6128749997588,
+      "between_tokens_ms": 76.84283035710645,
+      "longest_wait_ms": 284.27854099936667
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 1,
+      "first_token_ms": 278.51320799891255,
+      "between_tokens_ms": 63.167791689669805,
+      "longest_wait_ms": 288.97979099929216
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 2,
+      "first_token_ms": 117.49020800198196,
+      "between_tokens_ms": 73.12098119350154,
+      "longest_wait_ms": 79.06283299962524
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 2,
+      "first_token_ms": 115.87512499681907,
+      "between_tokens_ms": 74.03203358074778,
+      "longest_wait_ms": 84.63070800280548
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 2,
+      "first_token_ms": 409.18579199933447,
+      "between_tokens_ms": 82.96310276661339,
+      "longest_wait_ms": 149.87350000228616
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 2,
+      "first_token_ms": 274.78691700162017,
+      "between_tokens_ms": 57.40340892589302,
+      "longest_wait_ms": 275.0751669991587
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 2,
+      "first_token_ms": 147.3688330006553,
+      "between_tokens_ms": 78.19094723333062,
+      "longest_wait_ms": 149.2956670008425
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 2,
+      "first_token_ms": 290.4076670020004,
+      "between_tokens_ms": 63.614202586152174,
+      "longest_wait_ms": 280.3331250033807
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 2,
+      "first_token_ms": 101.73837500042282,
+      "between_tokens_ms": 72.62843145156606,
+      "longest_wait_ms": 74.99399999869638
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 2,
+      "first_token_ms": 323.9763750025304,
+      "between_tokens_ms": 62.659323275824896,
+      "longest_wait_ms": 282.4071670002013
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 2,
+      "first_token_ms": 301.07129200041527,
+      "between_tokens_ms": 76.58939732144583,
+      "longest_wait_ms": 282.3122500012687
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 2,
+      "first_token_ms": 282.0856670005014,
+      "between_tokens_ms": 56.957953703709386,
+      "longest_wait_ms": 281.8489169985696
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 2,
+      "first_token_ms": 335.12524999969173,
+      "between_tokens_ms": 77.46568600006347,
+      "longest_wait_ms": 329.9714999993739
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 2,
+      "first_token_ms": 143.58358300160035,
+      "between_tokens_ms": 73.28211806658751,
+      "longest_wait_ms": 149.74658299979637
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 3,
+      "first_token_ms": 119.3174590007402,
+      "between_tokens_ms": 73.1452809032494,
+      "longest_wait_ms": 77.50450000094133
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 3,
+      "first_token_ms": 342.18520799913676,
+      "between_tokens_ms": 67.91425307407432,
+      "longest_wait_ms": 420.6009580011596
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 3,
+      "first_token_ms": 307.1835420014395,
+      "between_tokens_ms": 237.79286390005532,
+      "longest_wait_ms": 2957.6281659974484
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 3,
+      "first_token_ms": 420.6214590012678,
+      "between_tokens_ms": 77.24746575006846,
+      "longest_wait_ms": 290.3057919975254
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 3,
+      "first_token_ms": 105.70424999968964,
+      "between_tokens_ms": 75.59862499997948,
+      "longest_wait_ms": 89.72545800133958
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 3,
+      "first_token_ms": 463.9360420005687,
+      "between_tokens_ms": 57.77927777779513,
+      "longest_wait_ms": 278.2107499988342
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 3,
+      "first_token_ms": 217.73837500222726,
+      "between_tokens_ms": 83.29785416657008,
+      "longest_wait_ms": 154.57620799861616
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 3,
+      "first_token_ms": 352.6834999975108,
+      "between_tokens_ms": 77.35201042864252,
+      "longest_wait_ms": 285.53041700070025
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 3,
+      "first_token_ms": 318.57658399894717,
+      "between_tokens_ms": 64.3907241379754,
+      "longest_wait_ms": 295.88308399979724
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 3,
+      "first_token_ms": 287.58154200113495,
+      "between_tokens_ms": 63.701691103452845,
+      "longest_wait_ms": 283.7112919987703
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 3,
+      "first_token_ms": 135.1838750015304,
+      "between_tokens_ms": 76.79718012901328,
+      "longest_wait_ms": 87.73266700154636
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 3,
+      "first_token_ms": 361.4830000005895,
+      "between_tokens_ms": 71.02865279994148,
+      "longest_wait_ms": 150.45466699666576
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 4,
+      "first_token_ms": 283.61304200007,
+      "between_tokens_ms": 63.09591810349957,
+      "longest_wait_ms": 281.154542000877
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 4,
+      "first_token_ms": 292.45137500038254,
+      "between_tokens_ms": 57.85825155544444,
+      "longest_wait_ms": 289.9387500001467
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 4,
+      "first_token_ms": 146.22179199795937,
+      "between_tokens_ms": 78.1244402667653,
+      "longest_wait_ms": 152.19187500042608
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 4,
+      "first_token_ms": 220.14970899908803,
+      "between_tokens_ms": 83.45922083341671,
+      "longest_wait_ms": 160.17187500256114
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 4,
+      "first_token_ms": 323.180625000532,
+      "between_tokens_ms": 79.34156696423348,
+      "longest_wait_ms": 292.6316660013981
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 4,
+      "first_token_ms": 306.80395800300175,
+      "between_tokens_ms": 59.23938888884516,
+      "longest_wait_ms": 286.88858399982564
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 4,
+      "first_token_ms": 139.69762499982608,
+      "between_tokens_ms": 76.81211250007134,
+      "longest_wait_ms": 176.05562500102678
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 4,
+      "first_token_ms": 140.75966699965647,
+      "between_tokens_ms": 77.94715590329535,
+      "longest_wait_ms": 95.86008399855928
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 4,
+      "first_token_ms": 129.543333001493,
+      "between_tokens_ms": 78.21051612899605,
+      "longest_wait_ms": 110.78316700150026
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 4,
+      "first_token_ms": 94.16695799882291,
+      "between_tokens_ms": 76.11119625805932,
+      "longest_wait_ms": 84.31158399980632
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 4,
+      "first_token_ms": 508.5759579997102,
+      "between_tokens_ms": 64.54566379310062,
+      "longest_wait_ms": 293.23112500060233
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 4,
+      "first_token_ms": 359.2181249987334,
+      "between_tokens_ms": 77.90245385708009,
+      "longest_wait_ms": 286.58154099684907
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 5,
+      "first_token_ms": 280.67341600035434,
+      "between_tokens_ms": 66.49674713794253,
+      "longest_wait_ms": 329.10612499836134
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 5,
+      "first_token_ms": 108.75537500032806,
+      "between_tokens_ms": 78.7587217741783,
+      "longest_wait_ms": 93.60620799998287
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 5,
+      "first_token_ms": 344.97345899944776,
+      "between_tokens_ms": 77.87620553329664,
+      "longest_wait_ms": 151.3754580009845
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 5,
+      "first_token_ms": 139.94916699812165,
+      "between_tokens_ms": 71.97196390006866,
+      "longest_wait_ms": 153.07833300175844
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 5,
+      "first_token_ms": 114.37287499938975,
+      "between_tokens_ms": 72.5926021612747,
+      "longest_wait_ms": 74.56479200118338
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 5,
+      "first_token_ms": 132.33787499848404,
+      "between_tokens_ms": 73.4693588709624,
+      "longest_wait_ms": 82.16479199836613
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 5,
+      "first_token_ms": 455.7264169998234,
+      "between_tokens_ms": 77.87836757142941,
+      "longest_wait_ms": 318.62154199916404
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 5,
+      "first_token_ms": 285.57145800004946,
+      "between_tokens_ms": 62.694840517310546,
+      "longest_wait_ms": 283.1202500019572
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 5,
+      "first_token_ms": 288.46758299914654,
+      "between_tokens_ms": 57.13292285185566,
+      "longest_wait_ms": 281.9963750007446
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 5,
+      "first_token_ms": 349.5878329995321,
+      "between_tokens_ms": 77.16831846430848,
+      "longest_wait_ms": 287.2140830004355
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 5,
+      "first_token_ms": 205.85312500043074,
+      "between_tokens_ms": 81.308500000038,
+      "longest_wait_ms": 149.60483400136582
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 5,
+      "first_token_ms": 270.2264159997867,
+      "between_tokens_ms": 57.13321759267947,
+      "longest_wait_ms": 276.9444580007985
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 6,
+      "first_token_ms": 211.64466699701734,
+      "between_tokens_ms": 82.05951390009432,
+      "longest_wait_ms": 150.82895800151164
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 6,
+      "first_token_ms": 313.6259999992035,
+      "between_tokens_ms": 75.94624257139263,
+      "longest_wait_ms": 283.2327500000247
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "def fibonacci(n):",
+      "repetition": 6,
+      "first_token_ms": 142.25537500169594,
+      "between_tokens_ms": 72.60343473329462,
+      "longest_wait_ms": 149.8814999977185
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 6,
+      "first_token_ms": 352.7295000021695,
+      "between_tokens_ms": 77.13465624991451,
+      "longest_wait_ms": 287.53750000032596
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "The capital of France is",
+      "repetition": 6,
+      "first_token_ms": 106.69987499932176,
+      "between_tokens_ms": 72.66942741942682,
+      "longest_wait_ms": 75.13345799816307
+    },
+    {
+      "config": "speculative_k1",
+      "prompt": "The capital of France is",
+      "repetition": 6,
+      "first_token_ms": 186.27062499945168,
+      "between_tokens_ms": 76.70509719998033,
+      "longest_wait_ms": 147.42087500053458
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "The capital of France is",
+      "repetition": 6,
+      "first_token_ms": 278.7232499977108,
+      "between_tokens_ms": 62.57029024144968,
+      "longest_wait_ms": 274.4075830014481
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "The capital of France is",
+      "repetition": 6,
+      "first_token_ms": 286.9662090015481,
+      "between_tokens_ms": 63.019123551604366,
+      "longest_wait_ms": 282.61579099853407
+    },
+    {
+      "config": "hf_assisted_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 6,
+      "first_token_ms": 280.7803750001767,
+      "between_tokens_ms": 58.45677625917166,
+      "longest_wait_ms": 296.60108300231514
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "Once upon a time, in a small village,",
+      "repetition": 6,
+      "first_token_ms": 121.9083750002028,
+      "between_tokens_ms": 72.82616129035182,
+      "longest_wait_ms": 74.61275000241585
+    },
+    {
+      "config": "speculative_k4",
+      "prompt": "def fibonacci(n):",
+      "repetition": 6,
+      "first_token_ms": 302.952791997086,
+      "between_tokens_ms": 57.08865892598557,
+      "longest_wait_ms": 276.5519169988693
+    },
+    {
+      "config": "target_greedy",
+      "prompt": "def fibonacci(n):",
+      "repetition": 6,
+      "first_token_ms": 103.89812499852269,
+      "between_tokens_ms": 73.14795967742553,
+      "longest_wait_ms": 80.84554200104321
+    }
+  ]
+}

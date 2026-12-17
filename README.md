@@ -3,6 +3,8 @@
 Speculative decoding written from scratch in PyTorch, tested against normal
 generation and benchmarked against Hugging Face.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ZinebMEFTAH/Speculative-Decoding-Lab-From-Algorithms-to-LLM-Inference-Optimization/blob/main/notebooks/colab_benchmark.ipynb)
+
 ## The idea
 
 A language model normally runs once for every token it writes. With speculative
@@ -37,7 +39,8 @@ the target. The full results, explanations and limits are in the
 | `src/speculative_greedy.py` | My speculative decoding loop, with a KV cache for both models |
 | `src/check_tokenizer_compat.py` | Checks that the 0.6B and 1.7B models use the same tokens |
 | `tests/` | Tests with small fake models, no download needed |
-| `benchmarks/` | Benchmark and plots |
+| `benchmarks/` | Benchmark, memory and token timing, plots |
+| `notebooks/colab_benchmark.ipynb` | Runs everything on a Colab GPU |
 | `docs/` | [Algorithm specification](docs/classic_speculative_decoding_v1.md) and [benchmark analysis](docs/benchmark_analysis.md) |
 | `results/` | Saved outputs, timings and figures |
 
@@ -62,15 +65,19 @@ python -m unittest discover tests         # tests
 python src/baseline_greedy.py             # normal generation
 python src/speculative_greedy.py --k 4    # speculative decoding
 python benchmarks/benchmark_v1.py         # benchmark
+python benchmarks/latency_and_memory.py   # peak memory, time between tokens
 python benchmarks/plot_results.py         # plots
 ```
 
 The first run downloads the models. Both models together are heavy for an 8 GB Mac,
 so close other apps. The baseline and the benchmark also accept a bigger target, for
-example `--target Qwen/Qwen3-4B-Base`, which I ran on a free Colab T4 GPU.
+example `--target Qwen/Qwen3-4B-Base`.
+
+To run everything on a GPU without installing anything, use the Colab button at
+the top. It works on the free T4 and on bigger paid GPUs.
 
 ## Next steps
 
-- Measure peak memory and time between tokens
+- Rerun the Colab benchmark with the memory and token timing
 - Add sampling, not only greedy decoding
 - Study Medusa, then compare other ways of drafting
