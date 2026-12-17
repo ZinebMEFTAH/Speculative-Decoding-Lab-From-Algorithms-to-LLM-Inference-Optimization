@@ -1,4 +1,5 @@
-"""Initial latency benchmark: target greedy vs. speculative decoding (K=1, K=4).
+"""Initial latency benchmark: target greedy vs. speculative decoding (K=1, K=4)
+vs. Hugging Face assisted generation (K=4), used only as a reference.
 
 Uses the same prompts, models, device, dtype and generation settings as the
 validated runs. Models are loaded before timing; each configuration gets a
@@ -41,27 +42,38 @@ CONFIGS = [
     {"name": "target_greedy", "k": None},
     {"name": "speculative_k1", "k": 1},
     {"name": "speculative_k4", "k": 4},
+    {"name": "hf_assisted_k4", "k": 4},
 ]
 
 
 def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
     """Return a function prompt -> generated token IDs for one configuration."""
-    if config["k"] is None:
-        # Same call as src/baseline_greedy.py.
-        def run(prompt):
-            inputs = tokenizer(prompt, return_tensors="pt").to(device)
-            with torch.no_grad():
-                output_ids = target_model.generate(
-                    **inputs, **GENERATION_CONFIG, pad_token_id=tokenizer.eos_token_id
-                )
-            return output_ids[0, inputs["input_ids"].shape[1]:].tolist()
-    else:
+    if config["name"].startswith("speculative"):
         def run(prompt):
             input_ids = tokenizer(prompt)["input_ids"]
             generated, _ = speculative_generate(
                 draft_model, target_model, input_ids, config["k"], MAX_NEW_TOKENS, eos_ids, device
             )
             return generated
+    else:
+        # Same call as src/baseline_greedy.py, plus the draft model for assisted generation.
+        assistant = None
+        if config["name"] == "hf_assisted_k4":
+            assistant = draft_model
+            # By default HF drafts up to 20 tokens and stops early when unsure.
+            # Fix it to k tokens, like ours.
+            assistant.generation_config.num_assistant_tokens = config["k"]
+            assistant.generation_config.num_assistant_tokens_schedule = "constant"
+            assistant.generation_config.assistant_confidence_threshold = 0
+
+        def run(prompt):
+            inputs = tokenizer(prompt, return_tensors="pt").to(device)
+            with torch.no_grad():
+                output_ids = target_model.generate(
+                    **inputs, **GENERATION_CONFIG, assistant_model=assistant,
+                    pad_token_id=tokenizer.eos_token_id,
+                )
+            return output_ids[0, inputs["input_ids"].shape[1]:].tolist()
     return run
 
 
