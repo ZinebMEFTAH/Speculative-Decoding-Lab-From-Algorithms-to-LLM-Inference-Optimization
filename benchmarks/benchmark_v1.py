@@ -3,8 +3,9 @@ vs. Hugging Face assisted generation (K=4), used only as a reference.
 
 Uses the same prompts, models, device, dtype and generation settings as the
 validated runs. Models are loaded before timing; each configuration gets a
-warm-up pass over all prompts, then 3 measured repetitions per prompt. Every
-output is checked against results/baseline_greedy.json; any mismatch stops
+warm-up pass over all prompts, then 6 measured repetitions per prompt. Runs are
+shuffled, because running one configuration after another favored the last one.
+Every output is checked against results/baseline_greedy.json; any mismatch stops
 the benchmark, because its timings would not be valid.
 
 Usage (from the speculative-decoding-lab folder):
@@ -13,6 +14,7 @@ Usage (from the speculative-decoding-lab folder):
 
 import json
 import platform
+import random
 import statistics
 import sys
 import time
@@ -37,7 +39,8 @@ from speculative_greedy import (  # noqa: E402
 BASELINE_PATH = ROOT / "results" / "baseline_greedy.json"
 OUTPUT_PATH = ROOT / "results" / "benchmark_v1.json"
 
-REPETITIONS = 3
+REPETITIONS = 6
+SEED = 0  # same run order every time
 CONFIGS = [
     {"name": "target_greedy", "k": None},
     {"name": "speculative_k1", "k": 1},
@@ -117,32 +120,38 @@ def main():
     target_model = AutoModelForCausalLM.from_pretrained(TARGET_ID, dtype=dtype).to(device).eval()
     eos_ids = eos_id_set(GenerationConfig.from_pretrained(TARGET_ID).eos_token_id)
 
-    measurements = []
+    print("\nWarm-up...")
+    runners = {}
     for config in CONFIGS:
-        run = make_runner(config, tokenizer, draft_model, target_model, eos_ids, device)
-
-        print(f"\n[{config['name']}] warm-up...")
+        name = config["name"]
+        runners[name] = make_runner(config, tokenizer, draft_model, target_model, eos_ids, device)
         for prompt in PROMPTS:
-            generated, _ = timed(run, prompt)
-            check_output(config["name"], prompt, generated, expected[prompt])
+            generated, _ = timed(runners[name], prompt)
+            check_output(name, prompt, generated, expected[prompt])
 
-        for repetition in range(1, REPETITIONS + 1):
-            for prompt_index, prompt in enumerate(PROMPTS):
-                generated, elapsed = timed(run, prompt)
-                check_output(config["name"], prompt, generated, expected[prompt])
-                measurements.append({
-                    "config": config["name"],
-                    "k": config["k"],
-                    "prompt_id": prompt_index,
-                    "prompt": prompt,
-                    "repetition": repetition,
-                    "output_tokens": len(generated),
-                    "elapsed_s": elapsed,
-                    "tokens_per_s": len(generated) / elapsed,
-                    "matches_baseline": True,
-                })
-                print(f"  rep {repetition} prompt {prompt_index}: {elapsed:.3f} s, "
-                      f"{len(generated) / elapsed:.1f} tok/s")
+    rng = random.Random(SEED)
+    jobs = [(config, i) for config in CONFIGS for i in range(len(PROMPTS))]
+    measurements = []  # kept in the order the runs happened
+    for repetition in range(1, REPETITIONS + 1):
+        print(f"\nRepetition {repetition}")
+        rng.shuffle(jobs)
+        for config, prompt_index in jobs:
+            name, prompt = config["name"], PROMPTS[prompt_index]
+            generated, elapsed = timed(runners[name], prompt)
+            check_output(name, prompt, generated, expected[prompt])
+            measurements.append({
+                "config": name,
+                "k": config["k"],
+                "prompt_id": prompt_index,
+                "prompt": prompt,
+                "repetition": repetition,
+                "output_tokens": len(generated),
+                "elapsed_s": elapsed,
+                "tokens_per_s": len(generated) / elapsed,
+                "matches_baseline": True,
+            })
+            print(f"  {name:16s} prompt {prompt_index}: {elapsed:.3f} s, "
+                  f"{len(generated) / elapsed:.1f} tok/s")
 
     # Summaries: per configuration and prompt, and per configuration overall.
     summary = {}
@@ -166,6 +175,7 @@ def main():
         "prompts": PROMPTS,
         "repetitions": REPETITIONS,
         "warmup": "one untimed pass over all prompts per configuration",
+        "run_order": f"shuffled in each repetition, seed {SEED}",
         "timer": "time.perf_counter, torch.mps.synchronize before start and after end",
         "versions": {
             "python": platform.python_version(),
