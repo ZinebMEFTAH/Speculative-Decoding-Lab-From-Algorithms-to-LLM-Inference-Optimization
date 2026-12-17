@@ -12,10 +12,11 @@ import matplotlib.pyplot as plt
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 FIGURES = RESULTS / "figures"
 
+COLAB_RUN = RESULTS / "colab" / "2026-12-17_t4_run2"  # the Colab run shown in the plots
 SETUPS = {
+    "Colab T4\n1.7B target": COLAB_RUN / "Qwen3-1.7B-Base" / "benchmark_v1.json",
+    "Colab T4\n4B target": COLAB_RUN / "Qwen3-4B-Base" / "benchmark_v1.json",
     "Mac (8 GB)\n1.7B target": RESULTS / "benchmark_v1.json",
-    "Colab T4\n1.7B target": RESULTS / "colab_t4" / "benchmark_v1.json",
-    "Colab T4\n4B target": RESULTS / "colab_t4" / "Qwen3-4B-Base" / "benchmark_v1.json",
 }
 PROMPT_NAMES = ["France", "Code", "Story"]
 
@@ -71,7 +72,7 @@ def plot_setups():
     ax.axhline(1, color="#666666", linewidth=1.5, linestyle=(0, (6, 4)))
     ax.set_xlim(-0.5, 2.95)
     ax.text(2.93, 1.02, "normal = 1", ha="right", va="bottom", fontsize=9, color="#666666")
-    finish(fig, ax, "With K=4, faster than normal generation on the Mac, slower on the T4",
+    finish(fig, ax, "With K=4, slower than normal generation on the T4, faster on the Mac",
            "Median time / normal (lower is better)", "time_vs_normal.png")
 
 
@@ -85,7 +86,7 @@ def plot_prompts():
     }
     fig, ax = plt.subplots(figsize=(8, 4.6))
     draw_bars(ax, modes, PROMPT_NAMES, times, "%.2f")
-    finish(fig, ax, "With the 4B target, it was faster only on the code prompt",
+    finish(fig, ax, "With the 4B target on the T4, it was faster only on the code prompt",
            "Median time in seconds (lower is better)", "time_per_prompt_4b.png")
 
 

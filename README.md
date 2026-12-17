@@ -21,9 +21,9 @@ written alone. Only the speed changes.
 
 ## Results
 
-Every benchmarked output matched normal generation, token for token. On my Mac,
-my K=4 version took 9% less time than normal generation. On a Colab T4 GPU it was
-slower overall, except on the code prompt with the 4B target (10% less time).
+Every benchmarked output matched normal generation, token for token. On a Colab T4
+GPU, my K=4 version was slower overall, but took 11% less time on the code prompt
+with the 4B target. On my 8 GB Mac, it took 9% less time than normal generation.
 
 ![Time per prompt with the 4B target](results/figures/time_per_prompt_4b.png)
 
