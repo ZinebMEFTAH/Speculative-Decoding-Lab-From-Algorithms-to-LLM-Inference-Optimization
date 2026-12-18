@@ -70,11 +70,15 @@ class TestAcceptance(unittest.TestCase):
         runs = 100_000
         generator = seeded()
         counts = Counter()
+        accepted = 0
         for _ in range(runs):
-            draft = [sample(Q, generator)]
-            counts[accept(draft, Q[None], P.repeat(2, 1), generator).appended[0]] += 1
+            result = accept([sample(Q, generator)], Q[None], P.repeat(2, 1), generator)
+            counts[result.appended[0]] += 1
+            accepted += result.accepted
         for token, expected in enumerate(P.tolist()):
             self.assertAlmostEqual(counts[token] / runs, expected, delta=0.01)
+        expected_acceptance = float(torch.minimum(P, Q).sum())
+        self.assertAlmostEqual(accepted / runs, expected_acceptance, delta=0.01)
 
     def test_stops_on_eos_and_length(self):
         same = P.repeat(2, 1), P.repeat(3, 1)  # p = q, so everything is accepted

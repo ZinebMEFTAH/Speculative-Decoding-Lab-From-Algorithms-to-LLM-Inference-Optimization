@@ -48,6 +48,16 @@ CONFIGS = [
 ]
 
 
+def fix_draft_length(draft_model, k):
+    """Make Hugging Face draft k tokens, like ours.
+
+    By default it drafts up to 20 tokens and stops early when unsure.
+    """
+    draft_model.generation_config.num_assistant_tokens = k
+    draft_model.generation_config.num_assistant_tokens_schedule = "constant"
+    draft_model.generation_config.assistant_confidence_threshold = 0
+
+
 def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
     """Return a function prompt -> generated token IDs for one configuration."""
     if config["name"].startswith("speculative"):
@@ -63,11 +73,7 @@ def make_runner(config, tokenizer, draft_model, target_model, eos_ids, device):
         assistant = None
         if config["name"] == "hf_assisted_k4":
             assistant = draft_model
-            # By default HF drafts up to 20 tokens and stops early when unsure.
-            # Fix it to k tokens, like ours.
-            assistant.generation_config.num_assistant_tokens = config["k"]
-            assistant.generation_config.num_assistant_tokens_schedule = "constant"
-            assistant.generation_config.assistant_confidence_threshold = 0
+            fix_draft_length(assistant, config["k"])
 
         def run(prompt, streamer=None):
             inputs = tokenizer(prompt, return_tensors="pt").to(device)

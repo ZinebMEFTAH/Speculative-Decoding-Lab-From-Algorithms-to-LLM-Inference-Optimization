@@ -1,6 +1,6 @@
 # Speculative Sampling — Version 2 Specification
 
-Status: specification only. No implementation yet.
+Status: implemented in `src/speculative_sampling.py`.
 
 ## 0. Scope and goal
 
@@ -162,6 +162,11 @@ Exact comparison is not possible. Instead:
 - Sample the **first new token** many times with speculative sampling, and compare
   the frequencies with the target's own probabilities for that token (decision C3),
   for both temperatures.
+- In the same runs, compare the share of accepted guesses with its exact value, the
+  sum of `min(p(x), q(x))` over all tokens. They must be within the same margin. This
+  is the stronger check when the two models are close: even the draft's own
+  frequencies could then pass the first one.
+- With a temperature near 0, the output must equal the greedy baseline.
 - Check that the outputs are readable text and that the statistics (§1.3) look
   sensible.
 
