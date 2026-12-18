@@ -17,18 +17,21 @@ decoding, a small **draft** model guesses the next few tokens, and the big
    token, and the rest are dropped.
 
 With greedy decoding, the output should be exactly what the target would have
-written alone. Only the speed changes.
+written alone. With sampling, each guess is accepted with a probability chosen so
+that the text follows exactly the target's own distribution. Only the speed changes.
 
 ## Results
 
-Every benchmarked output matched normal generation, token for token. On a Colab T4
-GPU, my K=4 version was slower overall, but took 11% less time on the code prompt
-with the 4B target. On my 8 GB Mac, it took 9% less time than normal generation.
+Every greedy output matched normal generation, token for token, and statistical
+tests check the sampling version. On a Colab T4 GPU, my K=4 version was slower
+overall, but took 10–20% less time on the code prompt with the 4B target. On my 8 GB
+Mac, it took 9% less time than normal generation.
 
-![Time per prompt with the 4B target](results/figures/time_per_prompt_4b.png)
+![Time per token against the share of accepted draft tokens](results/figures/time_vs_acceptance.png)
 
-It helps when the text is easy to predict and the draft model is much cheaper than
-the target. The full results, explanations and limits are in the
+The gain depends on how many guesses are accepted. With the 4B target and sampling,
+it starts to pay off at about 80%. It also needs a draft model that is much cheaper
+than the target. The full results, explanations and limits are in the
 [benchmark analysis](docs/benchmark_analysis.md).
 
 ## What is in the repo
@@ -37,11 +40,12 @@ the target. The full results, explanations and limits are in the
 |---|---|
 | `src/baseline_greedy.py` | Normal greedy generation, the reference for every test |
 | `src/speculative_greedy.py` | My speculative decoding loop, with a KV cache for both models |
+| `src/speculative_sampling.py` | The same loop with sampling |
 | `src/check_tokenizer_compat.py` | Checks that the 0.6B and 1.7B models use the same tokens |
 | `tests/` | Tests with small fake models, no download needed |
-| `benchmarks/` | Benchmark, memory and token timing, plots |
+| `benchmarks/` | Greedy and sampling benchmarks, memory and token timing, plots |
 | `notebooks/colab_benchmark.ipynb` | Runs everything on a Colab GPU |
-| `docs/` | [Algorithm specification](docs/classic_speculative_decoding_v1.md) and [benchmark analysis](docs/benchmark_analysis.md) |
+| `docs/` | Specifications ([greedy](docs/classic_speculative_decoding_v1.md), [sampling](docs/speculative_sampling_v2.md)) and [benchmark analysis](docs/benchmark_analysis.md) |
 | `results/` | Saved outputs, timings and figures |
 
 The speculative decoding loop is my own implementation. The models, the KV cache
@@ -63,8 +67,10 @@ pip install torch "transformers==5.20.2" matplotlib
 ```bash
 python -m unittest discover tests         # tests
 python src/baseline_greedy.py             # normal generation
-python src/speculative_greedy.py --k 4    # speculative decoding
-python benchmarks/benchmark_v1.py         # benchmark
+python src/speculative_greedy.py --k 4    # speculative decoding, greedy
+python src/speculative_sampling.py --k 4  # speculative decoding, sampling
+python benchmarks/benchmark_v1.py         # greedy benchmark
+python benchmarks/benchmark_sampling.py   # sampling benchmark
 python benchmarks/latency_and_memory.py   # peak memory, time between tokens
 python benchmarks/plot_results.py         # plots
 ```
@@ -78,6 +84,4 @@ the top. It works on the free T4 and on bigger paid GPUs.
 
 ## Next steps
 
-- Rerun the Colab benchmark with the memory and token timing
-- Add sampling, not only greedy decoding
 - Study Medusa, then compare other ways of drafting

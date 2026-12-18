@@ -1,10 +1,11 @@
-"""Draw the two benchmark plots from the saved results.
+"""Draw the benchmark plots from the saved results.
 
 Usage (from the speculative-decoding-lab folder):
     python benchmarks/plot_results.py
 """
 
 import json
+import statistics
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,7 +13,7 @@ import matplotlib.pyplot as plt
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 FIGURES = RESULTS / "figures"
 
-COLAB_RUN = RESULTS / "colab" / "2026-12-17_t4_run2"  # the Colab run shown in the plots
+COLAB_RUN = RESULTS / "colab" / "2026-12-18_t4"  # the Colab run shown in the plots
 SETUPS = {
     "Colab T4\n1.7B target": COLAB_RUN / "Qwen3-1.7B-Base" / "benchmark_v1.json",
     "Colab T4\n4B target": COLAB_RUN / "Qwen3-4B-Base" / "benchmark_v1.json",
@@ -90,7 +91,37 @@ def plot_prompts():
            "Median time in seconds (lower is better)", "time_per_prompt_4b.png")
 
 
+def plot_acceptance():
+    """Sampling, ours K=4: one point per target, prompt and temperature."""
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    for name, folder, color in (("1.7B target", "Qwen3-1.7B-Base", "#257de0"),
+                                ("4B target", "Qwen3-4B-Base", "#f47230")):
+        rows = json.loads((COLAB_RUN / folder / "benchmark_sampling.json").read_text())["measurements"]
+        groups = {}
+        for r in rows:
+            groups.setdefault((r["prompt"], r["temperature"]), {}).setdefault(r["mode"], []).append(r)
+        x, y = [], []
+        for modes in groups.values():
+            ours = modes["speculative_k4"]
+            x.append(100 * sum(r["accepted"] for r in ours) / sum(r["drafted"] for r in ours))
+            y.append(statistics.median(r["ms_per_token"] for r in ours)
+                     / statistics.median(r["ms_per_token"] for r in modes["target_sampling"]))
+        ax.scatter(x, y, s=70, color=color, edgecolor="white", linewidth=1.5, label=name, zorder=3)
+    ax.axhline(1, color="#666666", linewidth=1.5, linestyle=(0, (6, 4)))
+    ax.set_xlim(40, 100)
+    ax.text(40.5, 1.02, "normal = 1", va="bottom", fontsize=9, color="#666666")
+    ax.set_xlabel("Draft tokens accepted (%)", color="#666666")
+    ax.tick_params(length=0, colors="#666666")
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color("#d0d0d0")
+    ax.grid(color="#ececec", linewidth=1)
+    ax.set_axisbelow(True)
+    finish(fig, ax, "The more guesses are accepted, the faster it gets (sampling, K=4, T4)",
+           "Time per token / normal (lower is better)", "time_vs_acceptance.png")
+
+
 if __name__ == "__main__":
     FIGURES.mkdir(exist_ok=True)
     plot_setups()
     plot_prompts()
+    plot_acceptance()

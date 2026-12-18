@@ -1,11 +1,13 @@
 # Benchmark analysis
 
-**Question:** is greedy speculative decoding faster than normal generation, and when?
+**Question:** is speculative decoding faster than normal generation, and when?
 
-**Short answer:** the outputs are always identical to normal generation, but the
-speed depends on the hardware and the text. On a Colab T4 GPU, my K=4 version
-was slower overall, though faster on the code prompt with the 4B target (11% less
-time). On my 8 GB Mac, it took 9% less time than normal generation.
+**Short answer:** it depends on how many draft tokens are accepted, and on the
+hardware. With greedy decoding, the outputs are always identical to normal
+generation. On a Colab T4 GPU, my K=4 version was slower overall, but faster on the
+code prompt with the 4B target (10–20% less time over three runs). On my 8 GB Mac,
+it took 9% less time than normal generation. With sampling, fewer draft tokens are
+accepted, so it was slower on the T4 in most cases.
 
 ## What I compared
 
@@ -24,16 +26,20 @@ The runs are in random order. In my first version each mode ran one after the
 other, and the last one (Hugging Face) looked much faster than mine. That gap
 shrank a lot once the runs were shuffled.
 
+Sampling is tested the same way, at temperatures 0.7 and 1.0, with 10 runs per
+prompt. Sampled texts change every time and can have different lengths, so I report
+time per token.
+
 ## Main results: Colab T4
 
 The main results come from `notebooks/colab_benchmark.ipynb`, which anyone can
 rerun. Each run is kept in its own folder in `results/colab/`. The numbers below
-are from `2026-12-17_t4_run2`.
+are from the latest run, `2026-12-18_t4`.
 
 | Target | Normal | Ours, K=1 | Ours, K=4 | Hugging Face, K=4 |
 |---|---|---|---|---|
-| 1.7B | 1.33 s | 1.61 s | 1.78 s | 1.69 s |
-| 4B | 1.73 s | 1.91 s | 1.97 s | 2.16 s |
+| 1.7B | 1.38 s | 1.66 s | 1.76 s | 1.84 s |
+| 4B | 1.76 s | 1.97 s | 1.99 s | 2.03 s |
 
 ![Time per prompt with the 4B target](../results/figures/time_per_prompt_4b.png)
 
@@ -41,14 +47,32 @@ Memory and token timing, from `benchmarks/latency_and_memory.py`:
 
 | Target, mode | Peak memory | First token | Between tokens | Longest wait |
 |---|---|---|---|---|
-| 1.7B, normal | 3.5 GB | 44 ms | 41 ms | 54 ms |
-| 1.7B, ours K=4 | 4.7 GB | 207 ms | 51 ms | 227 ms |
-| 4B, normal | 8.1 GB | 59 ms | 55 ms | 72 ms |
-| 4B, ours K=4 | 9.3 GB | 217 ms | 62 ms | 241 ms |
+| 1.7B, normal | 3.5 GB | 45 ms | 42 ms | 56 ms |
+| 1.7B, ours K=4 | 4.7 GB | 202 ms | 48 ms | 220 ms |
+| 4B, normal | 8.1 GB | 62 ms | 58 ms | 73 ms |
+| 4B, ours K=4 | 9.3 GB | 230 ms | 69 ms | 258 ms |
 
 "Between tokens" is the average time per token after the first one. Speculative
 decoding delivers tokens in bursts, one burst per round, so "longest wait" is the
 longest pause between two bursts.
+
+## Sampling: Colab T4
+
+Median time per token, and the share of my draft tokens that were accepted:
+
+| Target | Temperature | Normal | Ours, K=4 | Hugging Face, K=4 | Accepted (ours) |
+|---|---|---|---|---|---|
+| 1.7B | 0.7 | 42 ms | 62 ms | 63 ms | 66% |
+| 1.7B | 1.0 | 42 ms | 69 ms | 73 ms | 54% |
+| 4B | 0.7 | 55 ms | 69 ms | 69 ms | 65% |
+| 4B | 1.0 | 55 ms | 75 ms | 72 ms | 59% |
+
+![Time per token against the share of accepted draft tokens](../results/figures/time_vs_acceptance.png)
+
+Each point is one prompt at one temperature. With the 4B target, speculative
+decoding breaks even at about 80% acceptance, and was 9% faster at 94% (code,
+temperature 0.7). With the 1.7B target, it was still slower at 90%, because the
+target is too fast for the draft to save time.
 
 ## On a laptop: 8 GB Mac
 
@@ -72,16 +96,19 @@ there.
 ## What I learned
 
 1. **The implementation holds up against the reference.** My K=4 times stay within
-   10% of Hugging Face's on every prompt, and neither is consistently faster.
-2. **Predictable text helps.** With the 1.7B target, the draft got 26 of 26 tokens
-   accepted on the code prompt, 25 of 30 on France and 24 of 35 on the story
-   (K=4, measured on the Mac). Code is the prompt with the best results everywhere.
+   12% of Hugging Face's on every prompt, and neither is consistently faster. The
+   same holds with sampling.
+2. **Acceptance decides.** Predictable text gets more draft tokens accepted. With
+   greedy decoding and the 1.7B target, the draft got 26 of 26 tokens accepted on
+   code, 25 of 30 on France and 24 of 35 on the story (K=4, measured on the Mac).
+   Sampling adds randomness, so fewer are accepted, and fewer still at a higher
+   temperature. Code has the best results everywhere.
 3. **The draft has to be much cheaper than the target.** From the T4 times, I
-   estimate about 50 ms per draft step against 41 ms for the 1.7B target, and about
-   41 ms against 54 ms for the 4B target. So each guess costs nearly as much as a
-   real token.
+   estimate roughly 40–60 ms per draft step, against 41–43 ms for the 1.7B target
+   and 54–61 ms for the 4B target. So each guess costs nearly as much as a real
+   token.
 4. **There is a cost even when it is faster.** The draft adds about 1.2 GB of
-   memory, the first token comes 4–5 times later on the T4, and tokens arrive in bursts.
+   memory, the first token comes about 4 times later on the T4, and tokens arrive in bursts.
 
 Point 3 probably comes from the cost of launching many small GPU operations,
 which depends more on the number of layers than on their size (28 layers in both
@@ -92,7 +119,10 @@ the 0.6B and 1.7B models, 36 in the 4B). I have not measured this directly.
 - Only 3 short prompts and 32 new tokens. Longer texts could behave differently.
 - The Mac timings still have rare spikes when both models are loaded (one K=4 run
   took 32 s). Memory is the likely cause, but I have not proven it.
-- The benchmark does not record acceptance, so I don't have it for the 4B target.
+- The greedy benchmark does not record acceptance, so I don't have it for the 4B
+  target with greedy decoding.
+- Timings change a little between Colab sessions. The gain on code with the 4B target
+  was 10%, 11% and 20% in the three runs.
 - The T4 is an older GPU. Newer GPUs could give different results.
 
 ## Reproduce
@@ -105,7 +135,8 @@ On your own machine:
 python src/baseline_greedy.py
 python benchmarks/benchmark_v1.py
 python benchmarks/latency_and_memory.py
+python benchmarks/benchmark_sampling.py
 python benchmarks/plot_results.py
 ```
 
-Add `--target Qwen/Qwen3-4B-Base` to the first three commands for the 4B target.
+Add `--target Qwen/Qwen3-4B-Base` to the first four commands for the 4B target.
