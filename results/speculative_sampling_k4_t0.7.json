@@ -1,0 +1,407 @@
+{
+  "draft_model_id": "Qwen/Qwen3-0.6B-Base",
+  "target_model_id": "Qwen/Qwen3-1.7B-Base",
+  "device": "mps",
+  "dtype": "float16",
+  "k": 4,
+  "temperature": 0.7,
+  "seed": 0,
+  "max_new_tokens": 32,
+  "eos_token_ids": [
+    151643
+  ],
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.20.2"
+  },
+  "results": [
+    {
+      "prompt": "The capital of France is",
+      "input_token_ids": [
+        785,
+        6722,
+        315,
+        9625,
+        374
+      ],
+      "generated_token_ids": [
+        2130,
+        58883,
+        12095,
+        271,
+        101113,
+        100431,
+        109502,
+        3837,
+        60548,
+        99200,
+        33872,
+        1773,
+        6567,
+        108,
+        112,
+        53930,
+        99678,
+        32181,
+        247,
+        20412,
+        104328,
+        9370,
+        114394,
+        3837,
+        100000,
+        104328,
+        9370,
+        52510,
+        1773,
+        105226,
+        104328,
+        103947
+      ],
+      "generated_text": "____． Paris\n\n阅读下面的文字，完成各题。 水之歌 这是法国的湖泊，也是法国的水。它是法国人的",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 2,
+          "appended": 3,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 3,
+          "drafted": 3,
+          "accepted": 2,
+          "appended": 3,
+          "mismatch": true,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    },
+    {
+      "prompt": "def fibonacci(n):",
+      "input_token_ids": [
+        750,
+        75698,
+        1445,
+        1648
+      ],
+      "generated_token_ids": [
+        198,
+        262,
+        421,
+        308,
+        366,
+        220,
+        15,
+        510,
+        286,
+        1173,
+        445,
+        40468,
+        1946,
+        1138,
+        262,
+        671,
+        5512,
+        79683,
+        1372,
+        374,
+        220,
+        15,
+        198,
+        262,
+        4409,
+        308,
+        621,
+        220,
+        15,
+        25,
+        198,
+        286
+      ],
+      "generated_text": "\n    if n < 0:\n        print(\"Incorrect input\")\n    # First Fibonacci number is 0\n    elif n == 0:\n       ",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    },
+    {
+      "prompt": "Once upon a time, in a small village,",
+      "input_token_ids": [
+        12522,
+        5193,
+        264,
+        882,
+        11,
+        304,
+        264,
+        2613,
+        14126,
+        11
+      ],
+      "generated_token_ids": [
+        1052,
+        12163,
+        264,
+        4285,
+        3602,
+        23335,
+        2310,
+        5220,
+        6941,
+        17618,
+        13,
+        2435,
+        3106,
+        13,
+        2932,
+        572,
+        537,
+        1101,
+        264,
+        3753,
+        47741,
+        11,
+        714,
+        1083,
+        264,
+        53416,
+        315,
+        13833,
+        23389,
+        13,
+        758,
+        279
+      ],
+      "generated_text": " there lived a simple yet wise old woman named Mrs. Clapper. She was not just a housewife, but also a keeper of ancient wisdom. In the",
+      "iterations": [
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 3,
+          "appended": 4,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 3,
+          "appended": 4,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 2,
+          "appended": 3,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 1,
+          "appended": 2,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 1,
+          "appended": 2,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 4,
+          "appended": 5,
+          "mismatch": false,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 4,
+          "drafted": 4,
+          "accepted": 3,
+          "appended": 4,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 2,
+          "drafted": 2,
+          "accepted": 0,
+          "appended": 1,
+          "mismatch": true,
+          "stopped": false,
+          "stop_reason": ""
+        },
+        {
+          "planned_k": 1,
+          "drafted": 1,
+          "accepted": 1,
+          "appended": 1,
+          "mismatch": false,
+          "stopped": true,
+          "stop_reason": "max_new_tokens"
+        }
+      ]
+    }
+  ]
+}
