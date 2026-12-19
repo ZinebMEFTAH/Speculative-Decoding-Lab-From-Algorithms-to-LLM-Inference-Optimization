@@ -20,6 +20,10 @@ class MedusaHeads(nn.Module):
             nn.init.zeros_(layer.weight)
             nn.init.zeros_(layer.bias)
 
+    def scores(self, m, hidden, lm_head):
+        """Scores of head m (m = 1 ... num_heads)."""
+        return lm_head(hidden + F.silu(self.layers[m - 1](hidden)))
+
     def forward(self, hidden, lm_head):
         """Scores of every head, stacked on the first dimension: [num_heads, ..., vocab]."""
-        return torch.stack([lm_head(hidden + F.silu(layer(hidden))) for layer in self.layers])
+        return torch.stack([self.scores(m + 1, hidden, lm_head) for m in range(len(self.layers))])

@@ -7,4 +7,5 @@ dependencies = [
     "torch",
     "transformers>=4.51",
     "matplotlib",
+    "pyarrow",
 ]

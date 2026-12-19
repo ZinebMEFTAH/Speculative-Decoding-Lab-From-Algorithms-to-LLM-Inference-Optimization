@@ -148,8 +148,16 @@ The tree is a possible version 2.
 ## 7. Decisions
 
 - **D1 — Number of heads.** `M = 4`, to match `K = 4` in the other benchmarks.
-- **D2 — Dataset.** Plain text and Python code, because the test prompts include both.
-  The exact datasets are chosen after checking their licenses.
+- **D2 — Datasets.** Plain text and Python code, half each, because the test prompts
+  include both:
+  - **WikiText-2** (`Salesforce/wikitext`): Wikipedia articles, CC BY-SA. Its spaced-out
+    punctuation (`word , word`) is put back to normal first.
+  - **GitHub Code** (`codeparrot/github-code`): only Python files from MIT-licensed
+    repositories, read from one data file.
+
+  Files that contain "fibonacci" are removed, so the heads cannot memorize the code
+  prompt. Validation uses WikiText's own validation articles and separate GitHub
+  repositories. Accuracy is reported separately for text and code.
 - **D3 — Training size.** Start with about 1 million tokens. Add more only if the
   validation accuracy is still improving.
 - **D4 — Trained heads.** Not stored in the GitHub repo. They can be published later on
