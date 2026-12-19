@@ -5,9 +5,11 @@ in the same pass. Only tokens chosen by the target's own head are kept, so the o
 must match ordinary greedy decoding, even with untrained heads.
 
 Usage (from the speculative-decoding-lab folder):
-    python src/medusa_greedy.py
+    python src/medusa_greedy.py                                                # untrained heads
+    python src/medusa_greedy.py --heads checkpoints/medusa_heads.safetensors   # trained heads
 """
 
+import argparse
 import json
 
 import torch
@@ -80,19 +82,28 @@ def medusa_generate(target_model, heads, prompt_ids, max_new_tokens, eos_ids, de
 
 
 def main():
+    from safetensors.torch import load_file
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+    import transformers
 
     from baseline_greedy import pick_device
+
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--heads", help="trained heads file (default: untrained heads)")
+    args = parser.parse_args()
 
     device, dtype = pick_device()
     print(f"Loading {TARGET_ID} on {device} ({dtype})...")
     tokenizer = AutoTokenizer.from_pretrained(TARGET_ID)
     target_model = AutoModelForCausalLM.from_pretrained(TARGET_ID, dtype=dtype).to(device).eval()
-    heads = MedusaHeads(target_model.config.hidden_size, NUM_HEADS).to(device, dtype)
+    heads = MedusaHeads(target_model.config.hidden_size, NUM_HEADS)
+    if args.heads:
+        heads.load_state_dict(load_file(args.heads))
+    heads.to(device, dtype)
     eos_ids = eos_id_set(GenerationConfig.from_pretrained(TARGET_ID).eos_token_id)
     baseline = json.loads((RESULTS_DIR / "baseline_greedy.json").read_text())
 
-    print("The heads are not trained yet, so almost no guess should be accepted.")
+    results = []
     for reference in baseline["results"]:
         generated, stats = medusa_generate(
             target_model, heads, reference["input_token_ids"], MAX_NEW_TOKENS, eos_ids, device
@@ -100,8 +111,30 @@ def main():
         drafted = sum(s["drafted"] for s in stats)
         accepted = sum(s["accepted"] for s in stats)
         print(f"\nPrompt: {reference['prompt']!r}\nContinuation: {tokenizer.decode(generated)!r}")
-        print(f"  runs={len(stats)}  guesses={drafted}  accepted={accepted}  "
-              f"same as baseline: {generated == reference['generated_token_ids']}")
+        same = generated == reference["generated_token_ids"]
+        print(f"  runs={len(stats)}  guesses={drafted}  accepted={accepted}  same as baseline: {same}")
+        results.append({
+            "prompt": reference["prompt"],
+            "generated_token_ids": generated,
+            "matches_baseline": same,
+            "iterations": stats,
+        })
+
+    report = {
+        "target_model_id": TARGET_ID,
+        "num_heads": NUM_HEADS,
+        "trained_heads": bool(args.heads),
+        "device": device,
+        "dtype": str(dtype).replace("torch.", ""),
+        "max_new_tokens": MAX_NEW_TOKENS,
+        "versions": {"torch": torch.__version__, "transformers": transformers.__version__},
+        "results": results,
+    }
+    name = "generation_trained.json" if args.heads else "generation_untrained.json"
+    output_path = RESULTS_DIR / "medusa" / name
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    print(f"\nSaved results to {output_path}")
 
 
 if __name__ == "__main__":
